@@ -6,6 +6,7 @@ metadata:
     {{- include "knowledge.labels" (dict "app" "knowledge" "root" $) | nindent 4 }}
   annotations:
     helm.sh/resource-policy: keep
+    argocd.argoproj.io/sync-options: Delete=false
 spec:
   capacity:
     storage: {{ .Values.data.size }}
@@ -31,6 +32,7 @@ metadata:
     {{- include "knowledge.labels" (dict "app" "knowledge" "root" $) | nindent 4 }}
   annotations:
     helm.sh/resource-policy: keep
+    argocd.argoproj.io/sync-options: Delete=false
 spec:
   accessModes: ["ReadWriteOnce"]
   storageClassName: ""
