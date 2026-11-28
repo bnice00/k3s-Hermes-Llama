@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: knowledge
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: ssh://git@forgejo-ssh.forgejo.svc.cluster.local/brock/k3s-Hermes-Llama.git
+    targetRevision: main
+    path: charts/knowledge
+    helm:
+      releaseName: knowledge
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: knowledge
+  syncPolicy:
+    syncOptions:
+      - ServerSideApply=true
