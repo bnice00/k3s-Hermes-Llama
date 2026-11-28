@@ -11,4 +11,5 @@ metadata:
     {{- end }}
   annotations:
     helm.sh/resource-policy: keep
+    argocd.argoproj.io/sync-options: Delete=false
 {{- end }}
