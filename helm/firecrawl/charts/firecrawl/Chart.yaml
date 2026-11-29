@@ -1,0 +1,7 @@
+{
+  "name": "firecrawl",
+  "version": "0.2.0",
+  "description": "A Helm chart for deploying the Firecrawl application",
+  "apiVersion": "v2",
+  "type": "application"
+}

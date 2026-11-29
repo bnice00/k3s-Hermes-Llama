@@ -1,0 +1,44 @@
+helmGlobals:
+  chartHome: charts
+helmCharts:
+  - name: firecrawl
+    releaseName: firecrawl
+    namespace: firecrawl
+    valuesFile: firecrawl.yaml
+patches:
+  - target:
+      kind: "Deployment|StatefulSet"
+    patch: |-
+      - op: add
+        path: /spec/template/spec/nodeSelector
+        value:
+          kubernetes.io/hostname: beachbumhq
+  - patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: firecrawl-firecrawl-secret
+  - target:
+      kind: ConfigMap
+      name: firecrawl-firecrawl-config
+    patch: |-
+      - op: remove
+        path: /data/NUQ_DATABASE_URL
+      - op: remove
+        path: /data/NUQ_DATABASE_URL_LISTEN
+  - target:
+      kind: Deployment
+      name: firecrawl-firecrawl-nuq-postgres
+    patch: |-
+      - op: test
+        path: /spec/template/spec/containers/0/env/1/name
+        value: POSTGRES_PASSWORD
+      - op: replace
+        path: /spec/template/spec/containers/0/env/1
+        value:
+          name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: firecrawl-firecrawl-secret
+              key: POSTGRES_PASSWORD

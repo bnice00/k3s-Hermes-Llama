@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: firecrawl
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: ssh://git@forgejo-ssh.forgejo.svc.cluster.local/brock/k3s-Hermes-Llama.git
+    targetRevision: main
+    path: helm/firecrawl
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: firecrawl
+  syncPolicy:
+    syncOptions:
+      - ServerSideApply=true
