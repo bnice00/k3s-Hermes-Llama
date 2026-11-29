@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gpu-exporter
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://rocm.github.io/device-metrics-exporter
+      chart: device-metrics-exporter-charts
+      targetRevision: v1.5.2
+      helm:
+        releaseName: exporter
+        valueFiles:
+          - $values/helm/exporter.yaml
+    - repoURL: ssh://git@forgejo-ssh.forgejo.svc.cluster.local/brock/k3s-Hermes-Llama.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-amd-gpu
+  syncPolicy:
+    syncOptions:
+      - ServerSideApply=true
