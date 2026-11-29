@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cert-manager
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://charts.jetstack.io
+      chart: cert-manager
+      targetRevision: v1.21.2
+      helm:
+        releaseName: cert-manager
+        valueFiles:
+          - $values/helm/cert-manager.yaml
+    - repoURL: ssh://git@forgejo-ssh.forgejo.svc.cluster.local/brock/k3s-Hermes-Llama.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cert-man
+  syncPolicy:
+    syncOptions:
+      - ServerSideApply=true
