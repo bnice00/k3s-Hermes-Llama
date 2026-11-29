@@ -1,0 +1,231 @@
+{
+  "api": {
+    "replicaCount": 1,
+    "resources": {
+      "limits": {
+        "cpu": "2000m",
+        "memory": "6G"
+      },
+      "requests": {
+        "cpu": "2000m",
+        "memory": "4G"
+      }
+    }
+  },
+  "cclogWorker": {
+    "enabled": false,
+    "port": 3013,
+    "replicaCount": 1,
+    "resources": {
+      "limits": {
+        "cpu": "500m",
+        "memory": "1Gi"
+      },
+      "requests": {
+        "cpu": "250m",
+        "memory": "512Mi"
+      }
+    }
+  },
+  "config": {
+    "CCLOG_WORKER_PORT": "3013",
+    "ENV": "production",
+    "EXTRACT_WORKER_PORT": "3004",
+    "FIRECRAWL_APP_HOST": "",
+    "FIRECRAWL_APP_PORT": "",
+    "FIRECRAWL_APP_SCHEME": "http",
+    "HOST": "0.0.0.0",
+    "IS_KUBERNETES": "true",
+    "LOGGING_LEVEL": "INFO",
+    "MODEL_EMBEDDING_NAME": "",
+    "MODEL_NAME": "",
+    "NUM_WORKERS_PER_QUEUE": "8",
+    "NUQ_DATABASE_URL": "",
+    "NUQ_DATABASE_URL_LISTEN": "",
+    "NUQ_PREFETCH_WORKER_PORT": "3011",
+    "NUQ_RABBITMQ_URL": "",
+    "NUQ_WORKER_COUNT": "5",
+    "NUQ_WORKER_PORT": "3006",
+    "OLLAMA_BASE_URL": "",
+    "OPENAI_BASE_URL": "",
+    "PLAYWRIGHT_MICROSERVICE_URL": "",
+    "PORT": "3002",
+    "PROXY_SERVER": "",
+    "PROXY_USERNAME": "",
+    "REDIS_RATE_LIMIT_URL": "",
+    "REDIS_URL": "",
+    "SEARXNG_CATEGORIES": "",
+    "SEARXNG_ENDPOINT": "",
+    "SEARXNG_ENGINES": "",
+    "SELF_HOSTED_WEBHOOK_URL": "",
+    "USE_DB_AUTHENTICATION": "false",
+    "WORKER_PORT": "3005",
+    "extra": {}
+  },
+  "extractWorker": {
+    "enabled": true,
+    "port": 3004,
+    "replicaCount": 1,
+    "resources": {
+      "limits": {
+        "cpu": "1000m",
+        "memory": "3G"
+      },
+      "requests": {
+        "cpu": "1000m",
+        "memory": "2G"
+      }
+    }
+  },
+  "image": {
+    "dockerSecretEnabled": false,
+    "pullPolicy": "Always",
+    "repository": "docker.io/winkkgmbh/firecrawl",
+    "tag": "latest"
+  },
+  "imagePullSecrets": [
+    {
+      "name": "docker-registry-secret"
+    }
+  ],
+  "nuqPostgres": {
+    "auth": {
+      "database": "postgres",
+      "password": "password",
+      "username": "postgres"
+    },
+    "image": {
+      "pullPolicy": "Always",
+      "repository": "docker.io/winkkgmbh/nuq-postgres",
+      "tag": "latest"
+    },
+    "persistence": {
+      "enabled": false,
+      "size": "10Gi",
+      "storageClass": ""
+    },
+    "replicaCount": 1,
+    "resources": {
+      "limits": {
+        "cpu": "500m",
+        "memory": "1Gi"
+      },
+      "requests": {
+        "cpu": "250m",
+        "memory": "512Mi"
+      }
+    }
+  },
+  "nuqPrefetchWorker": {
+    "enabled": true,
+    "port": 3011,
+    "replicaCount": 1,
+    "resources": {
+      "limits": {
+        "cpu": "1000m",
+        "memory": "2G"
+      },
+      "requests": {
+        "cpu": "500m",
+        "memory": "1G"
+      }
+    }
+  },
+  "nuqWorker": {
+    "port": 3006,
+    "replicaCount": 5,
+    "resources": {
+      "limits": {
+        "cpu": "1000m",
+        "memory": "4G"
+      },
+      "requests": {
+        "cpu": "1000m",
+        "memory": "3G"
+      }
+    }
+  },
+  "playwright": {
+    "pullPolicy": "Always",
+    "replicaCount": 1,
+    "repository": "docker.io/winkkgmbh/firecrawl-playwright",
+    "tag": "latest"
+  },
+  "playwrightConfig": {
+    "ALLOW_LOCAL_WEBHOOKS": "",
+    "BLOCK_MEDIA": "",
+    "MAX_CONCURRENT_PAGES": "10",
+    "PORT": "3000"
+  },
+  "rabbitmq": {
+    "enabled": true,
+    "image": "rabbitmq:3-management",
+    "replicaCount": 1,
+    "resources": {
+      "limits": {
+        "cpu": "500m",
+        "memory": "1Gi"
+      },
+      "requests": {
+        "cpu": "250m",
+        "memory": "512Mi"
+      }
+    }
+  },
+  "redis": {
+    "image": "redis:alpine",
+    "replicaCount": 1
+  },
+  "replicaCount": 1,
+  "resources": {
+    "enabled": false
+  },
+  "secret": {
+    "BULL_AUTH_KEY": "",
+    "FIRE_ENGINE_BETA_URL": "",
+    "LLAMAPARSE_API_KEY": "",
+    "OPENAI_API_KEY": "",
+    "PROXY_PASSWORD": "",
+    "REDIS_PASSWORD": "",
+    "SELF_HOSTED_WEBHOOK_HMAC_SECRET": "",
+    "SLACK_WEBHOOK_URL": "",
+    "SUPABASE_ANON_TOKEN": "",
+    "SUPABASE_SERVICE_TOKEN": "",
+    "SUPABASE_URL": "",
+    "TEST_API_KEY": "",
+    "extra": {}
+  },
+  "service": {
+    "api": {
+      "port": 3002,
+      "type": "ClusterIP"
+    },
+    "playwright": {
+      "port": 3000,
+      "type": "ClusterIP"
+    },
+    "rabbitmq": {
+      "managementPort": 15672,
+      "port": 5672,
+      "type": "ClusterIP"
+    },
+    "redis": {
+      "port": 6379,
+      "type": "ClusterIP"
+    }
+  },
+  "worker": {
+    "port": 3005,
+    "replicaCount": 1,
+    "resources": {
+      "limits": {
+        "cpu": "1000m",
+        "memory": "4G"
+      },
+      "requests": {
+        "cpu": "1000m",
+        "memory": "3G"
+      }
+    }
+  }
+}
