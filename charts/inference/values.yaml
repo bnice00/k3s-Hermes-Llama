@@ -29,8 +29,6 @@ llama:
     - "on"
     - "-ot"
     - "per_layer_token_embd=CPU"
-#    - "--spec-type"
-#    - "draft-mtp"
     - "--spec-draft-n-max"
     - "2"
     - "--temp"
