@@ -4,7 +4,7 @@ llama:
     tag: server-vulkan
     digest: "sha256:9546dd0cc7a76963eb794407d915f461f1201ab9eee0a567a4461e49281ca1bf"
   model: "aimeri/Qwen4-35B-A3B-heretic-GGUF:IQ4_XS"
-  contextSize: "65536"
+  contextSize: "98304"
   port: 8000
   gpus: 1
   extraArgs:
