@@ -2,15 +2,15 @@ llama:
   image:
     repository: ghcr.io/ggml-org/llama.cpp
     tag: server-vulkan
-    digest: "sha256:c2bca483108ecef319dea68533e1af25f0156108476d6ae662efe5c6d4be7f05"
-  model: "ggml-org/gemma-4-26b-a4b-it-GGUF:Q4_0"
-  contextSize: "98304"        # keep quoted
+    digest: "sha256:9546dd0cc7a76963eb794407d915f461f1201ab9eee0a567a4461e49281ca1bf"
+  model: "aimeri/Qwen4-35B-A3B-heretic-GGUF:IQ4_XS"
+  contextSize: "65536"
   port: 8000
   gpus: 1
   extraArgs:
-    - "--jinja"
     - "-ngl"
     - "99"
+    - "--jinja"
     - "-np"
     - "1"
     - "-fa"
@@ -19,18 +19,30 @@ llama:
     - "q8_0"
     - "-ctv"
     - "q8_0"
-    - "--n-predict"
-    - "8192"
-    - "--repeat-penalty"
-    - "1.1"
-    - "--repeat-last-n"
-    - "256"
-    - "--reasoning-budget"
-    - "512"
-    - "-b"                    # batch size: ~10x faster prompt processing
+    - "-b"
     - "2048"
     - "-ub"
     - "2048"
+    - "--load-mode"
+    - "mmap"
+    - "--lazy-mode"
+    - "on"
+    - "-ot"
+    - "per_layer_token_embd=CPU"
+    - "--spec-type"
+    - "draft-mtp"
+    - "--spec-draft-n-max"
+    - "2"
+    - "--temp"
+    - "1.0"
+    - "--top-p"
+    - "0.95"
+    - "--top-k"
+    - "20"
+    - "--min-p"
+    - "0"
+    - "--n-predict"
+    - "16384"
   ingress:
     enabled: true
     name: llama-ingress
