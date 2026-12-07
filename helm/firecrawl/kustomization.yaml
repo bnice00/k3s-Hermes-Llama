@@ -42,3 +42,13 @@ patches:
             secretKeyRef:
               name: firecrawl-firecrawl-secret
               key: POSTGRES_PASSWORD
+  - target:
+      kind: Deployment
+      name: firecrawl-firecrawl-api
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/livenessProbe/httpGet/path
+        value: /health/liveness
+      - op: replace
+        path: /spec/template/spec/containers/0/readinessProbe/httpGet/path
+        value: /health/readiness
