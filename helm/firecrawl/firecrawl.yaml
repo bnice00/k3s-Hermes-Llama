@@ -1,13 +1,13 @@
 image:
   repository: ghcr.io/firecrawl/firecrawl
-  tag: "latest"
+  tag: "latest@sha256:c12694667c32a644f36bd195d2f856927bdf04d831eca8b07f8723fda47884e1"
   pullPolicy: IfNotPresent
 playwright:
   repository: ghcr.io/firecrawl/playwright-service
-  tag: "latest"
+  tag: "latest@sha256:227ce3d8059173925a5a0697c63a1e947662cca934a609151651f578774edd5d"
   pullPolicy: IfNotPresent
 nuqPostgres:
   image:
     repository: ghcr.io/firecrawl/nuq-postgres
-    tag: "latest"
+    tag: "latest@sha256:ee267d9b736b15939c8306029d138ec98b38896bcdfb62f7aaa54f5118b61426"
     pullPolicy: IfNotPresent
