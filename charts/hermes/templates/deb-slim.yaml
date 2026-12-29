@@ -26,6 +26,9 @@ spec:
           ports:
             - containerPort: 22
           volumeMounts:
+            - name: talos-ssh
+              mountPath: /root/.ssh
+              readOnly: true
             - name: hermes-data
               mountPath: /home/hermes-agent/vault
               subPath: vaults
@@ -36,6 +39,9 @@ spec:
               mountPath: /etc/hermes-forgejo
               readOnly: true
       volumes:
+        - name: talos-ssh
+          secret:
+            secretName: hermes-talos {{ .Values.debSlim.talosSshSecret }}
         - name: hermes-data
           persistentVolumeClaim:
             claimName: {{ .Values.data.pvcName }}

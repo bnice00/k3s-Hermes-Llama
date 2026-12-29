@@ -25,6 +25,7 @@ debSlim:
     tag: ""
     digest: "sha256:f33b671b0cbaac79dfba8eadb5e732ab96204ad5e4cee5b78795b06e8c0cf2c4"
   forgejoSecret: hermes-forgejo
+  talosSshSecret: hermes-talos-ssh
 
 kittenTts:                  # runs in podman on my gaming rig, not in the cluster
   address: 192.168.4.116
