@@ -1,0 +1,4 @@
+patterns:
+  - description: SSH to another machine
+    group: remote
+    pattern: '(?:^|[\s;&|(`/"''])(?:ssh|scp|sftp|rsync)(?=\s)'

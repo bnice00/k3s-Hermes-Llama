@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hermes-patterns
+data:
+  ssh.yaml: |-
+{{ .Files.Get "files/ssh-patterns.yaml" | indent 4 }}
