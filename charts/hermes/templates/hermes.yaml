@@ -36,6 +36,8 @@ spec:
           image: {{ include "hermes.image" .Values.hermes.image | quote }}
           args: ["gateway", "run"]
           env:
+            - name: HERMES_CUSTOM_PATTERNS_PATH
+              value: /etc/hermes-patterns
             - name: API_SERVER_ENABLED
               value: "true"
             - name: API_SERVER_HOST
@@ -58,6 +60,9 @@ spec:
             - name: ssh-key
               mountPath: /etc/hermes-ssh
               readOnly: true
+            - name: hermes-patterns
+              mountPath: /etc/hermes-patterns
+              readOnly: true
       volumes:
         - name: hermes-data
           persistentVolumeClaim:
@@ -66,6 +71,9 @@ spec:
           secret:
             secretName: {{ .Values.hermes.sshKeySecret }}
             defaultMode: 0440
+        - name: hermes-patterns
+          configMap:
+            name: hermes-patterns
 ---
 apiVersion: v1
 kind: Service
