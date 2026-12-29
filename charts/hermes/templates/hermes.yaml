@@ -17,6 +17,7 @@ spec:
       labels:
         {{- include "hermes.labels" (dict "app" "hermes" "root" $) | nindent 8 }}
     spec:
+      automountServiceAccountToken: false
       affinity:
         podAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
