@@ -41,7 +41,7 @@ spec:
       volumes:
         - name: talos-ssh
           secret:
-            secretName: hermes-talos {{ .Values.debSlim.talosSshSecret }}
+            secretName: {{ .Values.debSlim.talosSshSecret }}
         - name: hermes-data
           persistentVolumeClaim:
             claimName: {{ .Values.data.pvcName }}
