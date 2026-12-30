@@ -43,3 +43,11 @@ obsidian:
     host: obsidian.a1abeachbum.com
     clusterIssuer: cf-prod
     tlsSecret: obsidian-tls
+
+hindsight:
+  uiPort: 9999
+  ingress:
+    enabled: true
+    host: hindsight.a1abeachbum.com
+    clusterIssuer: cf-prod
+    tlsSecret: hindsight-tls

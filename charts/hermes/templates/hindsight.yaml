@@ -119,3 +119,4 @@ spec:
   selector: {app: hindsight}
   ports:
     - {name: api, port: 8888, targetPort: api}
+    - {name: ui, port: 9999, targetPort: ui}

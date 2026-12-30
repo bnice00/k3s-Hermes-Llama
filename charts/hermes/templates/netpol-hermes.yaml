@@ -109,6 +109,15 @@ spec:
       app: hindsight
   policyTypes: [Ingress]
   ingress:
+    - from:                                 # Traefik, dashboard only
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - { protocol: TCP, port: 9999 }
     - from:
         - podSelector:
             matchLabels:
