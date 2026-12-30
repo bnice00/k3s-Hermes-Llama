@@ -9,7 +9,7 @@ hermes:
   image:
     repository: a1abeachbum/hermes-kubectl
     tag: ""
-    digest: "sha256:48114aeae71fd08523c40e3f0c30360e3aff6a87ca44088d4423c67ec5aec59a"
+    digest: "sha256:2c5e4006b06d1508cda8832c936889b29505ef884c7d51a8c3e362d0862b03e7"
   sshKeySecret: hermes-ssh-key
   apiPort: 8642
   dashPort: 9119
