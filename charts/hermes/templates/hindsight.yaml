@@ -33,7 +33,12 @@ spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
       terminationGracePeriodSeconds: 60
-      securityContext: {runAsUser: 1000, runAsGroup: 1000, runAsNonRoot: true}
+      # freezes Postgres (k3s issue 15079). Delete appArmorProfile after k3s 1.36.8 / 1.37.4 or newer and a reboot.
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        appArmorProfile: {type: Unconfined}
       initContainers:
         - name: postgres
           image: pgvector/pgvector:pg18
@@ -44,7 +49,7 @@ spec:
             - {name: POSTGRES_USER, value: hindsight}
             - {name: POSTGRES_PASSWORD, value: hindsight}
             - {name: POSTGRES_DB, value: hindsight}
-            - {name: PGDATA, value: /db/pgdata}
+            - {name: PGDATA, value: /db/pg18}
           startupProbe:
             exec: {command: [pg_isready, -h, 127.0.0.1, -U, hindsight, -d, hindsight]}
             periodSeconds: 5
