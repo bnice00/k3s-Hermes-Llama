@@ -1,4 +1,3 @@
-# Memory extraction uses the local Qwen only. Search models are built into the image.
 # Make the secret first, by hand.
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -35,6 +34,27 @@ spec:
       enableServiceLinks: false
       terminationGracePeriodSeconds: 60
       securityContext: {runAsUser: 1000, runAsGroup: 1000, runAsNonRoot: true}
+      initContainers:
+        - name: postgres
+          image: pgvector/pgvector:pg18
+          restartPolicy: Always
+          args: ["-c", "listen_addresses=127.0.0.1"]
+          securityContext: {runAsUser: 999, runAsGroup: 999}
+          env:
+            - {name: POSTGRES_USER, value: hindsight}
+            - {name: POSTGRES_PASSWORD, value: hindsight}
+            - {name: POSTGRES_DB, value: hindsight}
+            - {name: PGDATA, value: /db/pgdata}
+          startupProbe:
+            exec: {command: [pg_isready, -h, 127.0.0.1, -U, hindsight, -d, hindsight]}
+            periodSeconds: 5
+            failureThreshold: 60
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 2Gi}
+          volumeMounts:
+            - {name: data, mountPath: /db}
+            - {name: shm, mountPath: /dev/shm}
       containers:
         - name: hindsight
           image: ghcr.io/vectorize-io/hindsight:1.4.1
@@ -42,6 +62,8 @@ spec:
             - {name: api, containerPort: 8888}
             - {name: ui, containerPort: 9999}
           env:
+            - {name: HINDSIGHT_API_DATABASE_URL, value: "postgresql://hindsight:hindsight@127.0.0.1:5432/hindsight"}
+            - {name: HINDSIGHT_API_STARTUP_WAIT_SECONDS, value: "550"}
             - {name: HINDSIGHT_API_LLM_PROVIDER, value: openai}
             - {name: HINDSIGHT_API_LLM_BASE_URL, value: "http://llama-cpp.llama-farm.svc.cluster.local:8000/v1"}
             - {name: HINDSIGHT_API_LLM_MODEL, value: aimeri/Qwen4-35B-A3B-heretic-GGUF}
@@ -77,9 +99,6 @@ spec:
           resources:
             requests: {cpu: 250m, memory: 1536Mi}
             limits: {memory: 6Gi}
-          volumeMounts:
-            - {name: data, mountPath: /home/hindsight/.pg0}
-            - {name: shm, mountPath: /dev/shm}
       volumes:
         - name: data
           persistentVolumeClaim: {claimName: hindsight-data}
