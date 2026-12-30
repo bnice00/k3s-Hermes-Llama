@@ -38,6 +38,8 @@ spec:
             - name: forgejo-creds
               mountPath: /etc/hermes-forgejo
               readOnly: true
+            - name: projects
+              mountPath: /projects
       volumes:
         - name: talos-ssh
           secret:
@@ -50,6 +52,9 @@ spec:
           secret:
             secretName: {{ .Values.debSlim.forgejoSecret }}
             defaultMode: 0400
+        - name: projects
+          persistentVolumeClaim:
+            claimName: hermes-projects
 ---
 apiVersion: v1
 kind: Service
