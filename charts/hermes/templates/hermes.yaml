@@ -63,6 +63,8 @@ spec:
             - name: hermes-patterns
               mountPath: /etc/hermes-patterns
               readOnly: true
+            - name: projects
+              mountPath: /projects
       volumes:
         - name: hermes-data
           persistentVolumeClaim:
@@ -74,6 +76,9 @@ spec:
         - name: hermes-patterns
           configMap:
             name: hermes-patterns
+        - name: projects
+          persistentVolumeClaim:
+            claimName: hermes-projects
 ---
 apiVersion: v1
 kind: Service
