@@ -50,6 +50,12 @@ spec:
         - { protocol: UDP, port: 50000, endPort: 50032 }
         - { protocol: UDP, port: 19294, endPort: 19344 }
         - { protocol: TCP, port: 2000, endPort: 2099 }
+    - to:                                   # Hindsight
+        - podSelector:
+            matchLabels:
+              app: hindsight
+      ports:
+        - { protocol: TCP, port: 8888 }
     - to:                                   # llama.cpp
         - namespaceSelector:
             matchLabels:
@@ -91,3 +97,21 @@ spec:
               app: firecrawl-api
       ports:
         - { protocol: TCP, port: 3002 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: hindsight-isolation
+  namespace: {{ .Release.Namespace }}
+spec:
+  podSelector:
+    matchLabels:
+      app: hindsight
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: hermes
+      ports:
+        - { protocol: TCP, port: 8888 }
