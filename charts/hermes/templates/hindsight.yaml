@@ -1,0 +1,97 @@
+# Memory extraction uses the local Qwen only. Search models are built into the image.
+# Make the secret first, by hand.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: hindsight-data
+  namespace: hermes-lair
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 20Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hindsight
+  namespace: hermes-lair
+  labels: {app: hindsight}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: hindsight}
+  template:
+    metadata:
+      labels: {app: hindsight}
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: beachbumserve
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 60
+      securityContext: {runAsUser: 1000, runAsGroup: 1000, runAsNonRoot: true}
+      containers:
+        - name: hindsight
+          image: ghcr.io/vectorize-io/hindsight:1.4.1
+          ports:
+            - {name: api, containerPort: 8888}
+            - {name: ui, containerPort: 9999}
+          env:
+            - {name: HINDSIGHT_API_LLM_PROVIDER, value: openai}
+            - {name: HINDSIGHT_API_LLM_BASE_URL, value: "http://llama-cpp.llama-farm.svc.cluster.local:8000/v1"}
+            - {name: HINDSIGHT_API_LLM_MODEL, value: aimeri/Qwen4-35B-A3B-heretic-GGUF}
+            - {name: HINDSIGHT_API_LLM_API_KEY, value: not-used}
+            - {name: HINDSIGHT_API_LLM_EXTRA_BODY, value: '{"chat_template_kwargs": {"enable_thinking": false}}'}
+            - {name: HINDSIGHT_API_LLM_STRICT_SCHEMA, value: "true"}
+            - {name: HINDSIGHT_API_LLM_MAX_CONCURRENT, value: "1"}
+            - {name: HINDSIGHT_API_LLM_TIMEOUT, value: "600"}
+            - {name: HINDSIGHT_API_RETAIN_MAX_COMPLETION_TOKENS, value: "8000"}
+            - {name: HINDSIGHT_API_CONSOLIDATION_LLM_BATCH_SIZE, value: "4"}
+            - {name: HINDSIGHT_API_REFLECT_MAX_CONTEXT_TOKENS, value: "48000"}
+            - {name: HINDSIGHT_API_WORKER_ID, value: hindsight-0}
+            - {name: HINDSIGHT_API_ENABLE_KB, value: "false"}
+            - {name: HINDSIGHT_API_TENANT_EXTENSION, value: "hindsight_api.extensions.builtin.tenant:ApiKeyTenantExtension"}
+            - name: HINDSIGHT_API_TENANT_API_KEY
+              valueFrom: {secretKeyRef: {name: hindsight-api-key, key: api-key}}
+            - name: HINDSIGHT_CP_ACCESS_KEY
+              valueFrom: {secretKeyRef: {name: hindsight-api-key, key: api-key}}
+            - name: HINDSIGHT_CP_DATAPLANE_API_KEY
+              valueFrom: {secretKeyRef: {name: hindsight-api-key, key: api-key}}
+          startupProbe:
+            httpGet: {path: /health/live, port: api}
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /health, port: api}
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health/live, port: api}
+            periodSeconds: 20
+            timeoutSeconds: 5
+          resources:
+            requests: {cpu: 250m, memory: 1536Mi}
+            limits: {memory: 6Gi}
+          volumeMounts:
+            - {name: data, mountPath: /home/hindsight/.pg0}
+            - {name: shm, mountPath: /dev/shm}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: hindsight-data}
+        - name: shm
+          emptyDir: {medium: Memory, sizeLimit: 1Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hindsight
+  namespace: hermes-lair
+spec:
+  selector: {app: hindsight}
+  ports:
+    - {name: api, port: 8888, targetPort: api}
