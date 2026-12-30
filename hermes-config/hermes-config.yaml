@@ -1,12 +1,16 @@
 model:
-  default: google/gemma-4-26B-A4B
-  provider: custom
-  base_url: http://llama-cpp.llama-farm.svc.cluster.local:8000/v1
-  discover_models: false
-  api_mode: chat_completions
+  provider: openrouter
+  default: typesafe/jev-router
 providers:
   custom:
     stale_timeout_seconds: 300
+  local-qwen:
+    base_url: http://llama-cpp.llama-farm.svc.cluster.local:8000/v1
+    api_mode: chat_completions
+    discover_models: false
+    stale_timeout_seconds: 300
+    models:
+      aimeri/Qwen4-35B-A3B-heretic-GGUF: {}
 database:
   journal_mode: wal
 runtime:
@@ -32,8 +36,6 @@ terminal:
   ssh_key: /etc/hermes-ssh/id_ed25519
 browser:
   inactivity_timeout: 120
-  extension_control:
-    enabled: false
   cloud_provider: firecrawl
 tool_loop_guardrails:
   warnings_enabled: false
@@ -52,7 +54,6 @@ compression:
   checkpoint_required: false
   progress_notices: false
   threshold: 0.5
-  threshold_tokens: '60000'
   target_ratio: 0.2
   protect_last_n: 20
   min_tail_user_messages: 1
@@ -71,6 +72,20 @@ prompt_caching:
 auxiliary:
   free_only: false
   enabled: false
+  title_generation:
+    provider: custom:local-qwen
+    model: aimeri/Qwen4-35B-A3B-heretic-GGUF
+    timeout: 60
+  background_review:
+    provider: custom:local-qwen
+    model: aimeri/Qwen4-35B-A3B-heretic-GGUF
+    timeout: 300
+  curator:
+    provider: custom:local-qwen
+    model: aimeri/Qwen4-35B-A3B-heretic-GGUF
+  monitor:
+    provider: custom:local-qwen
+    model: aimeri/Qwen4-35B-A3B-heretic-GGUF
 display:
   compact: false
   busy_input_mode: steer
@@ -112,14 +127,31 @@ memory:
   memory_char_limit: 5000
   user_char_limit: 2000
   nudge_interval: 10
+  provider: hindsight
 delegation:
-  max_iterations: 250
+  provider: openrouter
+  model: typesafe/jev-router
+  request_overrides:
+    extra_body:
+      provider:
+        zdr: true
+      plugins:
+        - id: jev-router
+          cost_tier: medium
 skills:
   creation_nudge_interval: 15
+  disabled: []
+  external_dirs:
+    - /opt/hermes-skills
 plugins:
   enabled:
     - conduit_push
+    - custom-dangerous-patterns
+    - google
+    - hermes-mobile-app-connector
     - homeassistant
+    - qqbot
+    - weixin
   disabled: []
 kanban:
   review_dispatch: true
@@ -131,6 +163,7 @@ tools:
     enabled: 'off'
 gateway:
   ssh_strict_host_key_checking: false
+  multiplex_profiles: true
 streaming:
   enabled: false
 onboarding:
@@ -147,7 +180,7 @@ updates:
   non_interactive_local_changes: stash
 computer_use:
   backend: cua
-_config_version: 51
+_config_version: 61
 session_reset:
   mode: none
   idle_minutes: 1440
@@ -158,8 +191,10 @@ platform_toolsets:
     - clarify
     - code_execution
     - conduit
+    - conduit_rooms
     - connections
     - cronjob
+    - delegation
     - file
     - kanban
     - memory
@@ -212,9 +247,9 @@ platforms:
     enabled: true
     home_channel:
       platform: discord
-      chat_id: '1544890380942843964'
+      chat_id: '<home-channel-id>'
       name: 'Mount Olympus / #hermes-lair'
-      user_id: '578039280866164745'
+      user_id: '<your-discord-id>'
 known_plugin_toolsets:
   discord:
     - a2a
@@ -223,6 +258,7 @@ known_plugin_toolsets:
   cli:
     - a2a
     - conduit
+    - conduit_rooms
     - homeassistant
   acp:
     - homeassistant
@@ -301,15 +337,28 @@ mcp_servers:
         - update_message
 approvals:
   destructive_slash_confirm: false
+  mode: manual
 _left_core_scoped:
   - homeassistant
 _left_core_installed:
   - homeassistant
 dashboard:
   public_url: https://hermes.<your_domain>.com
+  theme: midnight
 timezone: America/New_York
 fallback_providers:
-  - OpenRouter
+  - provider: custom:local-qwen
+    model: aimeri/Qwen4-35B-A3B-heretic-GGUF
+web:
+  backend: searxng
+  extract_backend: firecrawl
+voice:
+  voice_chat_mode: chained
+_default_plugins_installed:
+  - google
+  - hermes-mobile-app-connector
+  - qqbot
+  - weixin
 cron:
-  model_provider: openrouter
-  model: mistralai/mistral-large-4-0
+  model: aimeri/Qwen4-35B-A3B-heretic-GGUF
+  model_provider: custom:local-qwen
