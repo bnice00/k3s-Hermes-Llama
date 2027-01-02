@@ -42,8 +42,6 @@ spec:
               value: "true"
             - name: API_SERVER_HOST
               value: "0.0.0.0"
-            - name: HERMES_DASHBOARD_HOST
-              value: "0.0.0.0"
             - name: HERMES_GATEWAY_SSH_STRICT_HOST_KEY_CHECKING
               value: "no"
             - name: HERMES_WRITE_SAFE_ROOT
